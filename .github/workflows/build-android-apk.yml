@@ -10,26 +10,121 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
+
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
-      - name: Organize SRC & Build Web Bundle
+          java-version: '21'
+
+      - name: Build App Web Bundle
         run: |
           mkdir -p src
           for f in App.jsx api.js main.jsx index.css; do
             if [ -f "$f" ]; then mv "$f" "src/$f"; fi
           done
+
+          cat << 'EOF' > package.json
+          {
+            "name": "dz-adminflow-enterprise",
+            "version": "3.0.0",
+            "private": true,
+            "type": "module",
+            "scripts": {
+              "build": "vite build"
+            },
+            "dependencies": {
+              "@capacitor/android": "^6.1.2",
+              "@capacitor/core": "^6.1.2",
+              "lucide-react": "^0.468.0",
+              "react": "^18.3.1",
+              "react-dom": "^18.3.1"
+            },
+            "devDependencies": {
+              "@capacitor/cli": "^6.1.2",
+              "@vitejs/plugin-react": "^4.3.4",
+              "autoprefixer": "^10.4.20",
+              "postcss": "^8.4.49",
+              "tailwindcss": "^3.4.16",
+              "vite": "^5.4.11"
+            }
+          }
+          EOF
+
+          cat << 'EOF' > vite.config.js
+          import { defineConfig } from 'vite';
+          import react from '@vitejs/plugin-react';
+
+          export default defineConfig({
+            plugins: [react()],
+            base: './',
+            build: { outDir: 'dist' }
+          });
+          EOF
+
+          cat << 'EOF' > index.html
+          <!DOCTYPE html>
+          <html lang="ar" dir="rtl">
+            <head>
+              <meta charset="UTF-8" />
+              <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+              <title>DZ AdminFlow Enterprise</title>
+            </head>
+            <body>
+              <div id="root"></div>
+              <script type="module" src="/src/main.jsx"></script>
+            </body>
+          </html>
+          EOF
+
+          if [ ! -f "src/main.jsx" ]; then
+            cat << 'EOF' > src/main.jsx
+          import React from 'react';
+          import ReactDOM from 'react-dom/client';
+          import App from './App.jsx';
+          import './index.css';
+
+          ReactDOM.createRoot(document.getElementById('root')).render(
+            <React.StrictMode>
+              <App />
+            </React.StrictMode>
+          );
+          EOF
+          fi
+
+          if [ ! -f "src/index.css" ]; then
+            cat << 'EOF' > src/index.css
+          @tailwind base;
+          @tailwind components;
+          @tailwind utilities;
+          EOF
+          fi
+
+          if [ ! -f "src/App.jsx" ]; then
+            cat << 'EOF' > src/App.jsx
+          import React from 'react';
+
+          export default function App() {
+            return (
+              <div dir="rtl" style={{ padding: 24, fontFamily: 'sans-serif' }}>
+                <h1>DZ AdminFlow Enterprise v3.0</h1>
+                <p>تم إنشاء ملف APK بنجاح.</p>
+              </div>
+            );
+          }
+          EOF
+          fi
+
           npm install
           npm run build
-      - name: Setup Capacitor Android & Build APK
+
+      - name: Assemble Android APK
         run: |
-          npm install @capacitor/core @capacitor/cli @capacitor/android
           if [ ! -f "capacitor.config.json" ] && [ ! -f "capacitor.config.ts" ]; then
-            npx cap init "DZ AdminFlow" "dz.adminflow.app" --web-dir dist
+            npx cap init "DZ AdminFlow" "dz.adminflow.enterprise" --web-dir dist
           fi
           if [ ! -d "android" ]; then
             npx cap add android
@@ -38,9 +133,10 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DZ-AdminFlow-APK
+          name: DZ-AdminFlow-Enterprise-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           
