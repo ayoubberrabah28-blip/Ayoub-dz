@@ -1,0 +1,13 @@
+{
+  "appId": "dz.adminflow.pro",
+  "appName": "DZ AdminFlow Pro",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "Camera": {
+      "presentationStyle": "fullscreen"
+    }
+  }
+}

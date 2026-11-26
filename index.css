@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: 'Cairo', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes scanBeam {
+  0% { transform: translateY(0%); }
+  50% { transform: translateY(220px); }
+  100% { transform: translateY(0%); }
+}
+
+.animate-scan {
+  animation: scanBeam 2s ease-in-out infinite;
+}
+
+@media print {
+  body * { visibility: hidden; }
+  #official-a4-sheet, #official-a4-sheet * { visibility: visible; }
+  #official-a4-sheet {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    margin: 0;
+    padding: 15mm;
+    border: none !important;
+    box-shadow: none !important;
+    background: white;
+  }
+}
